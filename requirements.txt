@@ -1,0 +1,6 @@
+customtkinter>=5.2.0
+google-api-python-client>=2.100.0
+google-auth>=2.23.0
+google-auth-httplib2>=0.2.0
+pyserial>=3.5
+esptool>=4.7.0

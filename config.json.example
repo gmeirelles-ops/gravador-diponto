@@ -1,0 +1,12 @@
+{
+  "com_port": "auto",
+  "flash_baud": 1152000,
+  "erase_flash_before": true,
+  "products": [
+    {
+      "id": "exemplo-produto",
+      "label": "EXEMPLO",
+      "drive_folder_id": "G:\\Shared drives\\dev\\Eletronica\\Firmwares para gravação\\NOME_DA_PASTA_DO_PRODUTO"
+    }
+  ]
+}

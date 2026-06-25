@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DIPONTO Flasher Config (Phase 2)",
+  "type": "object",
+  "required": ["products"],
+  "properties": {
+    "com_port": {
+      "type": "string",
+      "description": "auto or COM port e.g. COM14",
+      "default": "auto"
+    },
+    "flash_baud": {
+      "type": "integer",
+      "enum": [460800, 921600, 1152000, 1500000, 2000000],
+      "default": 1152000
+    },
+    "erase_flash_before": {
+      "type": "boolean",
+      "default": true
+    },
+    "estacao_id": {
+      "type": "string",
+      "description": "Station identifier for CSV; defaults to hostname"
+    },
+    "sound_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "engineering_password_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex of engineering password; omit for default admin123"
+    },
+    "production_root": {
+      "type": "string",
+      "description": "Local path to Gravação_produção for UI sync"
+    },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "drive_folder_id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "drive_folder_id": { "type": "string", "minLength": 1 },
+          "requires_audio_selection": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

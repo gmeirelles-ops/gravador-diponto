@@ -1,0 +1,8 @@
+# Uma linha por arquivo: nome.bin endereco
+# Linhas com # sao ignoradas
+
+bootloader.bin 0x0
+partition-table.bin 0x8000
+ota_data_initial.bin 0x9000
+esp32-dp-sound-hw-2x.bin 0x10000
+audio_tone.bin 0x691000

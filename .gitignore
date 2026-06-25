@@ -1,0 +1,14 @@
+cache/
+credentials.json
+config.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+log_producao.csv
+Thumbs.db
+.DS_Store
+build/
+dist/
+*.spec.bak
+esptool.spec
