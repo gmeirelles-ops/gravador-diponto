@@ -1,39 +1,46 @@
 # DIPONTO Firmware Flasher
 
-Production-line ESP32-S3 firmware flashing tool with Poka-yoke UI.
+Ferramenta de gravação ESP32-S3 para linha de produção (UI Poka-yoke).
 
-## Run (development)
+## Windows (produção)
 
-```powershell
-pip install -r requirements.txt
-copy config.json.example config.json
-# Place credentials.json (Google Service Account) in project root
-python src\main.py
+Guia completo: **[WINDOWS-INSTALACAO.md](./WINDOWS-INSTALACAO.md)**
+
+### Desenvolvimento (rápido)
+
+```bat
+scripts\install_dev.bat
+scripts\run.bat
 ```
 
-## Executable (Windows)
-
-Build a standalone folder (no Python required on the production PC):
+### Gerar .exe (PC Windows)
 
 ```powershell
 .\scripts\build_exe.ps1
 ```
 
-Output: `dist\DIPONTO-Gravador\`
+Saída: `dist\DIPONTO-Gravador\` — copie a pasta inteira para a bancada.
 
-| File | Purpose |
-|------|---------|
-| `DIPONTO-Gravador.exe` | Main application |
-| `esptool.exe` | Flash tool (must stay next to the main exe) |
-| `config.json.example` | Copy to `config.json` and edit |
+## DPSin — data/hora após gravar
 
-Place `config.json` (and optional `credentials.json`) **in the same folder** as `DIPONTO-Gravador.exe`.  
-The app creates `cache/` and `log_producao.csv` beside the exe.
+Produtos com `"set_rtc_after_flash": true` recebem automaticamente a hora do PC via USB após o flash.
 
-To deploy: copy the entire `DIPONTO-Gravador` folder to the production station.
+Exemplo em `config.json`:
 
-## Project layout
+```json
+{
+  "id": "dpsin-ap-hw-1x",
+  "label": "DPSin AP 1.x",
+  "drive_folder_id": "...",
+  "set_rtc_after_flash": true,
+  "timezone": "auto"
+}
+```
 
-- `src/main.py` — CustomTkinter UI (Production + Engineering modes)
-- `src/drive_manager.py` — Google Drive download and cache
-- `src/flasher.py` — esptool subprocess and production CSV log
+## Layout
+
+- `src/main.py` — UI (Produção + Engenharia)
+- `src/flasher.py` — esptool + log CSV
+- `src/rtc_factory.py` — ajuste de RTC pós-flash (DPSin)
+- `src/drive_manager.py` — sync Drive / pasta local
+- `config.json.example` — modelo de configuração

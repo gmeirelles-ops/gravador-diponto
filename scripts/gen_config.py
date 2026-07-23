@@ -70,17 +70,36 @@ def main() -> None:
         }
         if has_audios(folder):
             entry["requires_audio_selection"] = True
+        # DPSin boards have RV8803 — set wall clock after flash
+        if "dpsin" in slug(label) or "dpsin" in label.lower() or "dp-sin" in slug(label):
+            entry["set_rtc_after_flash"] = True
+            entry["timezone"] = "auto"
         products.append(entry)
 
     existing: dict[str, object] = {}
     out = root / "config.json"
     if out.is_file():
         existing = json.loads(out.read_text(encoding="utf-8"))
+        # Preserve per-product RTC flags when regenerating from Drive folders
+        old_by_id = {
+            p.get("id"): p
+            for p in existing.get("products", [])
+            if isinstance(p, dict) and p.get("id")
+        }
+        for entry in products:
+            old = old_by_id.get(entry["id"])
+            if not old:
+                continue
+            if "set_rtc_after_flash" in old:
+                entry["set_rtc_after_flash"] = old["set_rtc_after_flash"]
+            if "timezone" in old:
+                entry["timezone"] = old["timezone"]
 
     config = {
         "com_port": existing.get("com_port", "auto"),
         "flash_baud": existing.get("flash_baud", 1152000),
         "erase_flash_before": existing.get("erase_flash_before", True),
+        "timezone": existing.get("timezone", "auto"),
         "products": products,
     }
     out.write_text(

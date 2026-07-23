@@ -2,11 +2,19 @@
   "com_port": "auto",
   "flash_baud": 1152000,
   "erase_flash_before": true,
+  "timezone": "auto",
   "products": [
     {
       "id": "exemplo-produto",
       "label": "EXEMPLO",
       "drive_folder_id": "G:\\Shared drives\\dev\\Eletronica\\Firmwares para gravação\\NOME_DA_PASTA_DO_PRODUTO"
+    },
+    {
+      "id": "dpsin-ap-hw-1x",
+      "label": "DPSin AP 1.x",
+      "drive_folder_id": "G:\\Shared drives\\dev\\Eletronica\\Firmwares para gravação\\DPSin",
+      "set_rtc_after_flash": true,
+      "timezone": "auto"
     }
   ]
 }

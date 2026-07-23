@@ -27,6 +27,7 @@ from app_paths import get_app_root
 from drive_manager import DriveManager
 from flash_manifest import list_audio_options, product_requires_audio_selection
 from flasher import Flasher
+from rtc_factory import product_wants_rtc, set_rtc_after_flash
 
 PROJECT_ROOT = get_app_root()
 CONFIG_PATH = PROJECT_ROOT / "config.json"
@@ -605,7 +606,7 @@ class ProductionApp(ctk.CTk):
         _, prod_body = self._section_card(content, "Produtos", pady=(0, 10), expand=True)
         ctk.CTkLabel(
             prod_body,
-            text="ID interno · rótulo na tela · pasta do firmware",
+            text="ID · rótulo · pasta  |  RTC = ajustar hora após gravar (DPSin)",
             font=FONT_CAPTION,
             text_color=THEME["text_dim"],
             anchor="w",
@@ -708,7 +709,7 @@ class ProductionApp(ctk.CTk):
         )
         label_entry = ctk.CTkEntry(
             row_frame,
-            width=150,
+            width=130,
             height=34,
             placeholder_text="rótulo",
             font=FONT_FIELD_SM,
@@ -717,22 +718,37 @@ class ProductionApp(ctk.CTk):
         )
         folder_entry = ctk.CTkEntry(
             row_frame,
-            width=360,
+            width=280,
             height=34,
             placeholder_text="caminho da pasta",
             font=FONT_FIELD_SM,
             fg_color=THEME["bg"],
             border_color=THEME["border"],
         )
+        rtc_var = ctk.BooleanVar(value=False)
+        rtc_check = ctk.CTkCheckBox(
+            row_frame,
+            text="RTC",
+            variable=rtc_var,
+            width=55,
+            font=FONT_CAPTION,
+            text_color=THEME["text_muted"],
+            fg_color=THEME["accent"],
+            hover_color=THEME["accent_hover"],
+            border_color=THEME["border"],
+            checkmark_color=THEME["accent_text"],
+        )
 
         if product:
             id_entry.insert(0, product.get("id", ""))
             label_entry.insert(0, product.get("label", ""))
             folder_entry.insert(0, product.get("drive_folder_id", ""))
+            rtc_var.set(bool(product.get("set_rtc_after_flash", False)))
 
         id_entry.pack(side="left", padx=(8, 4), pady=8)
         label_entry.pack(side="left", padx=4, pady=8)
         folder_entry.pack(side="left", fill="x", expand=True, padx=4, pady=8)
+        rtc_check.pack(side="left", padx=(4, 4), pady=8)
 
         def remove() -> None:
             row_frame.destroy()
@@ -758,6 +774,7 @@ class ProductionApp(ctk.CTk):
                 "id": id_entry,
                 "label": label_entry,
                 "folder": folder_entry,
+                "rtc": rtc_var,
             }
         )
 
@@ -918,12 +935,29 @@ class ProductionApp(ctk.CTk):
                 )
             flasher = Flasher(LOG_PATH, baud=baud)
             result = flasher.flash_product(port, product_dir, erase_before=erase)
+
+            rtc_msg = ""
+            if result.success and product_wants_rtc(product):
+                self._ui(lambda: self._set_log("Ajustando data/hora (RTC)..."))
+                tz = str(product.get("timezone") or self.config_data.get("timezone") or "auto")
+                rtc = set_rtc_after_flash(port, timezone=tz)
+                if not rtc.success:
+                    # Flash OK but RTC failed — treat as production failure for DPSin
+                    flasher.append_production_log(label, result.mac, False)
+                    err = rtc.message[:200]
+                    self._ui(lambda: self._set_status_failure())
+                    self._ui(lambda e=err: self._set_log(f"Flash OK, RTC falhou: {e}"))
+                    return
+                rtc_msg = f" · {rtc.message}"
+
             flasher.append_production_log(label, result.mac, result.success)
 
             if result.success:
                 mac_msg = result.mac or "MAC não detectado"
                 self._ui(lambda: self._set_status_success())
-                self._ui(lambda m=mac_msg: self._set_log(f"Concluído — {m}"))
+                self._ui(
+                    lambda m=mac_msg, r=rtc_msg: self._set_log(f"Concluído — {m}{r}")
+                )
             else:
                 err = (result.stderr or result.stdout or "Erro desconhecido")[:200]
                 self._ui(lambda: self._set_status_failure())
@@ -979,9 +1013,11 @@ class ProductionApp(ctk.CTk):
             plabel = row["label"].get().strip()
             folder = row["folder"].get().strip()
             if pid and plabel and folder:
-                products.append(
-                    {"id": pid, "label": plabel, "drive_folder_id": folder}
-                )
+                entry = {"id": pid, "label": plabel, "drive_folder_id": folder}
+                if row.get("rtc") is not None and row["rtc"].get():
+                    entry["set_rtc_after_flash"] = True
+                    entry["timezone"] = "auto"
+                products.append(entry)
         if not products:
             self._set_log("Adicione ao menos um produto completo.")
             return

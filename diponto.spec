@@ -23,6 +23,7 @@ hiddenimports = (
         "drive_manager",
         "flash_manifest",
         "flasher",
+        "rtc_factory",
         "serial.tools.list_ports",
         "serial.tools.list_ports_common",
         "serial.tools.list_ports_windows",

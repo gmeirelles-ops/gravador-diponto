@@ -45,15 +45,26 @@ DIPONTO — Gravador ESP32-S3
 ===========================
 
 1. Copie config.json.example para config.json e configure os produtos.
-2. (Opcional) Coloque credentials.json para sync Google Drive.
-3. Execute DIPONTO-Gravador.exe
+2. Nos produtos DPSin, use:
+     ""set_rtc_after_flash"": true,
+     ""timezone"": ""auto""
+   (ajusta data/hora pelo PC apos gravar).
+3. (Opcional) Coloque credentials.json para sync Google Drive.
+4. Execute DIPONTO-Gravador.exe
 
 Arquivos gerados ao lado do .exe:
   config.json, cache/, log_producao.csv
 
-Não apague esptool.exe — necessário para gravação.
+Nao apague esptool.exe — necessario para gravacao.
+Confira WINDOWS-INSTALACAO.md no repositorio para detalhes.
 "@
 Set-Content -Path (Join-Path $DistDir "LEIA-ME.txt") -Value $Readme -Encoding UTF8
+
+# Incluir guia Windows se existir na raiz do projeto
+$WinGuide = Join-Path $Root "WINDOWS-INSTALACAO.md"
+if (Test-Path $WinGuide) {
+    Copy-Item -Force $WinGuide $DistDir
+}
 
 Write-Host ""
 Write-Host "Pronto: $DistDir" -ForegroundColor Green
